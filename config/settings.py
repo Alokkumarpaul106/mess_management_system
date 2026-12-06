@@ -76,13 +76,24 @@ WSGI_APPLICATION = 'config.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/6.0/ref/settings/#databases
 
+import shutil
+from pathlib import Path
+
+BASE_DIR = Path(__file__).resolve().parent.parent
+
+ORIGINAL_DB = BASE_DIR / 'db.sqlite3'
+TMP_DB = Path('/tmp/db.sqlite3')
+
+# সার্ভার চালু হলে মূল ডাটাবেস ফাইলটি /tmp ফোল্ডারে কপি করে নেবে
+if not TMP_DB.exists() and ORIGINAL_DB.exists():
+    shutil.copy2(ORIGINAL_DB, TMP_DB)
+
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
+        'NAME': TMP_DB,
     }
 }
-
 
 # Password validation
 # https://docs.djangoproject.com/en/6.0/ref/settings/#auth-password-validators
