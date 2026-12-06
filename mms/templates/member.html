@@ -1,0 +1,298 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Members | Mess Manager{% endblock %}
+
+{% block content %}
+
+<div class="max-w-7xl mx-auto px-6 py-8">
+
+    <!-- Header -->
+    <div class="flex flex-col sm:flex-row sm:justify-between
+                sm:items-center gap-4 mb-8">
+
+        <div>
+            <h1 class="text-xl md:text-2xl font-bold text-slate-800">
+                সদস্য ব্যবস্থাপনা
+            </h1>
+            <p class="text-sm md:text-base text-slate-500 mt-2">
+                সদস্যদের পরিচালনা করুন {{ mess.name }}
+            </p>
+        </div>
+
+        <a href="{% url 'dashboard' %}"
+           class="text-sm md:text-base text-blue-600 hover:underline">
+            ← ড্যাশবোর্ডে ফিরে যান
+        </a>
+
+    </div>
+
+
+    <!-- Add Member -->
+    <div class="bg-white rounded-2xl shadow-sm p-6 mb-8">
+
+        <h2 class="text-sm md:text-xl font-bold text-slate-800 mb-5">
+            নতুন সদস্য যোগ করুন
+        </h2>
+
+        <form id="memberForm" class="flex flex-col sm:flex-row gap-4">
+
+            {% csrf_token %}
+
+            <input
+                type="text"
+                id="memberName"
+                placeholder="সদস্যের নাম লিখুন"
+                required
+                maxlength="100"
+                class="text-sm flex-1 px-4 py-3 border border-slate-300
+                       rounded-xl focus:outline-none focus:ring-2
+                       focus:ring-blue-500"
+            >
+
+            <button
+                type="submit"
+                class="text-sm bg-blue-600 hover:bg-blue-700 text-white
+                       font-semibold px-7 py-3 rounded-xl">
+                + Add Member
+            </button>
+
+        </form>
+
+        <p id="message" class="text-sm mt-4"></p>
+
+    </div>
+
+
+    <!-- Members Table -->
+    <div class="bg-white rounded-2xl shadow-sm overflow-hidden">
+
+        <div class="p-6 border-b flex justify-between items-center">
+
+            <h2 class="text-base md:text-xl font-bold text-slate-800">
+                সদস্য তালিকা
+            </h2>
+
+            <span class="bg-blue-100 text-blue-700 px-4 py-2
+                         rounded-full text-sm font-semibold">
+                মোট: {{ members.count }}
+            </span>
+
+        </div>
+
+
+        <div class="overflow-x-auto">
+
+            <table class="w-full text-left">
+
+                <thead class="bg-slate-50 text-slate-600 text-sm">
+                    <tr>
+                        <th class="px-6 py-4">#</th>
+                        <th class="px-6 py-4">Member ID</th>
+                        <th class="px-6 py-4">Member Name</th>
+                        <th class="px-6 py-4 text-right">Action</th>
+                    </tr>
+                </thead>
+
+                <tbody id="memberTable" class="divide-y">
+
+                    {% for member in members %}
+
+                    <tr id="member-{{ member.id }}"
+                        class="hover:bg-slate-50">
+
+                        <td class="px-6 py-4 text-slate-500">
+                            {{ forloop.counter }}
+                        </td>
+
+                        <td class="px-6 py-4 text-sm text-slate-600">
+                            {{ member.member_id }}
+                        </td>
+
+                        <td class="px-6 py-4 font-medium text-slate-800">
+                            {{ member.name }}
+                        </td>
+
+                        <td class="px-6 py-4 text-right whitespace-nowrap">
+
+                            <button
+                                type="button"
+                                onclick="editMember({{ member.id }}, '{{ member.name|escapejs }}')"
+                                class="text-blue-600 hover:text-blue-800 font-medium mr-3">
+                                Edit
+                            </button>
+
+                            <button
+                                type="button"
+                                onclick="deleteMember({{ member.id }})"
+                                class="text-red-600 hover:text-red-800 font-medium">
+                                Delete
+                            </button>
+
+                        </td>
+
+                    </tr>
+
+                    {% empty %}
+
+                    <tr id="emptyRow">
+                        <td colspan="4"
+                            class="px-6 py-10 text-center text-slate-400">
+                            No members added yet.
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- API CRUD -->
+<script>
+
+const API_URL = "/api/memberships/";
+const MESS_ID = "{{ mess.id }}";
+
+const form = document.getElementById("memberForm");
+const nameInput = document.getElementById("memberName");
+const message = document.getElementById("message");
+
+function getCSRFToken() {
+    return document.querySelector(
+        '[name=csrfmiddlewaretoken]'
+    ).value;
+}
+
+function showMessage(text, success = true) {
+    message.textContent = text;
+    message.className = success
+        ? "text-sm mt-4 text-green-600"
+        : "text-sm mt-4 text-red-600";
+}
+
+
+// Add Member
+form.addEventListener("submit", async function(event) {
+
+    event.preventDefault();
+
+    const name = nameInput.value.trim();
+
+    if (!name) {
+        showMessage("Please enter member name.", false);
+        return;
+    }
+
+    try {
+
+        const response = await fetch(API_URL, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "X-CSRFToken": getCSRFToken()
+            },
+            body: JSON.stringify({
+                mess: MESS_ID,
+                name: name
+            })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(
+                data.name ? data.name[0] : "Could not add member."
+            );
+        }
+
+        showMessage("Member added successfully!");
+        nameInput.value = "";
+
+        location.reload();
+
+    } catch(error) {
+        showMessage(error.message, false);
+    }
+
+});
+
+
+// Edit Member
+async function editMember(id, oldName) {
+
+    const newName = prompt("Enter new member name:", oldName);
+
+    if (newName === null) return;
+
+    if (!newName.trim()) {
+        alert("Member name cannot be empty.");
+        return;
+    }
+
+    try {
+
+        const response = await fetch(API_URL + id + "/", {
+            method: "PATCH",
+            headers: {
+                "Content-Type": "application/json",
+                "X-CSRFToken": getCSRFToken()
+            },
+            body: JSON.stringify({
+                name: newName.trim()
+            })
+        });
+
+        if (!response.ok) {
+            throw new Error("Could not update member.");
+        }
+
+        alert("Member updated successfully!");
+        location.reload();
+
+    } catch(error) {
+        alert(error.message);
+    }
+
+}
+
+
+// Delete Member
+async function deleteMember(id) {
+
+    if (!confirm("Are you sure you want to delete this member?")) {
+        return;
+    }
+
+    try {
+
+        const response = await fetch(API_URL + id + "/", {
+            method: "DELETE",
+            headers: {
+                "X-CSRFToken": getCSRFToken()
+            }
+        });
+
+        if (!response.ok) {
+            throw new Error("Could not delete member.");
+        }
+
+        alert("Member deleted successfully!");
+        location.reload();
+
+    } catch(error) {
+        alert(error.message);
+    }
+
+}
+
+</script>
+
+{% endblock %}

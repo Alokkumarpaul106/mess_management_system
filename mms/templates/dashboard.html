@@ -1,0 +1,336 @@
+
+{% extends 'base.html' %}
+
+{% block title %}ড্যাশবোর্ড | মেস ম্যানেজার{% endblock %}
+
+{% block content %}
+
+<div class="max-w-7xl mx-auto px-3 sm:px-6 py-5 sm:py-8">
+
+    <!-- Header -->
+    <div class="flex flex-row sm:flex-row justify-between sm:items-center gap-4 mb-7 sm:mb-8">
+
+        <div>
+            <h1 class="text-sm sm:text-2xl font-bold text-slate-800">
+                ম্যানেজার ড্যাশবোর্ড
+            </h1>
+
+            <p class="text-slate-500 mt-2 text-sm sm:text-base">
+                স্বাগতম, {{ request.user.username }}
+            </p>
+        </div>
+
+        
+
+    </div>
+
+
+    <!-- Mess Information -->
+    {% if mess %}
+
+    <div class="bg-white rounded-2xl shadow-sm p-4 sm:p-6 mb-7 sm:mb-8">
+
+        <div class="flex flex-col md:flex-row justify-between md:items-center gap-5">
+
+            <div>
+                <p class="text-sm text-slate-500 mb-1">
+                    আপনার মেস
+                </p>
+
+                <h2 class="text-xl sm:text-2xl font-bold text-slate-800">
+                    {{ mess.name }}
+                </h2>
+            </div>
+
+
+            <!-- Invite Code -->
+            <div class="bg-blue-50 border border-blue-100 rounded-xl px-4 sm:px-5 py-3">
+
+                <p class="text-xs text-blue-600 font-semibold mb-2">
+                    মেস ইনভাইট কোড
+                </p>
+
+                <div class="flex items-center justify-between gap-3">
+
+                    <span id="inviteCode"
+                          class="text-sm sm:text-xl font-bold text-blue-800 break-all">
+                        {{ mess.invite_code }}
+                    </span>
+
+                    <button type="button"
+                        onclick="copyInviteCode()"
+                        class="text-blue-600 hover:text-blue-800 text-sm font-semibold whitespace-nowrap">
+                        কপি করুন
+                    </button>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <p class="text-[10px] md:text-sm text-slate-500 mt-4 leading-relaxed">
+            সদস্যদের আপনার মেসের তথ্য দেখার সুযোগ দিতে মেসের নাম এবং ইনভাইট কোড শেয়ার করুন।
+        </p>
+
+    </div>
+
+
+    <!-- Summary Cards -->
+    <div class="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5 mb-8">
+
+
+        <!-- Total Members -->
+        <div class="bg-white rounded-xl shadow-sm p-5 sm:p-6 border-l-4 border-blue-500">
+
+            <p class="text-slate-500 text-[12px] md:text-sm">
+                মোট সদস্য
+            </p>
+
+            <h3 class="text-3xl font-bold text-slate-800 mt-2">
+                {{ total_members|default:0 }}
+            </h3>
+
+            <p class="text-[12px] md:text-sm text-slate-400 mt-2">
+                নিবন্ধিত সদস্য সংখ্যা
+            </p>
+
+        </div>
+
+
+        <!-- Today's Meals -->
+        <div class="bg-white rounded-xl shadow-sm p-5 sm:p-6 border-l-4 border-green-500">
+
+            <p class="text-slate-500 text-[12px] md:text-sm">
+                আজকের মোট মিল
+            </p>
+
+            <h3 class="text-3xl font-bold text-slate-800 mt-2">
+                {{ today_meals|default:0 }}
+            </h3>
+
+            <p class="text-[12px] md:text-sm text-slate-400 mt-2">
+                অতিথি মিলসহ
+            </p>
+
+        </div>
+
+
+        <!-- Monthly Bazar -->
+        <div class="bg-white rounded-xl shadow-sm p-5 sm:p-6 border-l-4 border-orange-500">
+
+            <p class="text-slate-500 text-[12px] md:text-sm">
+                মাসিক বাজার খরচ
+            </p>
+
+            <h3 class="text-2xl sm:text-3xl font-bold text-slate-800 mt-2 break-words">
+                ৳ {{ monthly_bazar|default:0|floatformat:2 }}
+            </h3>
+
+            <p class="text-[12px] md:text-sm text-slate-400 mt-2">
+                মোট বাজার ব্যয়
+            </p>
+
+        </div>
+
+
+        <!-- Meal Rate -->
+        <div class="bg-white rounded-xl shadow-sm p-5 sm:p-6 border-l-4 border-purple-500">
+
+            <p class="text-slate-500 text-[12px] md:text-sm">
+                বর্তমান মিল রেট
+            </p>
+
+            <h3 class="text-2xl sm:text-3xl font-bold text-slate-800 mt-2 break-words">
+                ৳ {{ meal_rate|default:0|floatformat:2 }}
+            </h3>
+
+            <p class="text-[12px] md:text-sm text-slate-400 mt-2">
+                প্রতি মিলের মূল্য
+            </p>
+
+        </div>
+
+    </div>
+
+
+    <!-- Management Section -->
+    <div class="mb-5">
+
+        <h2 class="text-xm md:text-xl font-bold text-slate-800">
+            মেস ব্যবস্থাপনা
+        </h2>
+
+        <p class="text-[10px] md:text-sm text-slate-500 mt-1">
+            এখান থেকে আপনার মেসের সকল কার্যক্রম পরিচালনা করুন।
+        </p>
+
+    </div>
+
+
+    <!-- Management Cards -->
+    <div class="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 gap-2 sm:gap-5">
+
+
+        <!-- Members -->
+        <a href="{% url 'members-page' %}"
+           class="bg-white rounded-xl p-5 sm:p-6 shadow-sm
+                  border border-blue-500 hover:shadow-lg transition duration-300">
+
+            <div class="text-2xl text-blue-600 mb-3"><i class='bx bx-group'></i></div>
+            <p class="font-bold text-sm text-slate-800">সদস্য ব্যবস্থাপনা</p>
+
+
+            <p class="text-[10px] md:text-sm text-slate-500 mt-2 leading-relaxed">
+                মেসের সদস্য যোগ, তথ্য পরিবর্তন এবং সদস্য অপসারণ করুন।
+            </p>
+
+        </a>
+
+
+        <!-- Meals -->
+        <a href="{% url 'meals-page' %}"
+           class="bg-white rounded-xl p-5 sm:p-6 shadow-sm
+                  border border-blue-500 hover:shadow-lg transition duration-300">
+
+            <div class="text-2xl text-green-500 mb-3"><i class='bx bx-restaurant'></i></div>
+
+            <h3 class="font-bold text-sm text-slate-800">
+                মিল ব্যবস্থাপনা
+            </h3>
+
+            <p class="text-[10px] md:text-sm text-slate-500 mt-2 leading-relaxed">
+                প্রতিদিনের মিল এবং অতিথি মিলের হিসাব পরিচালনা করুন।
+            </p>
+
+        </a>
+
+
+        <!-- Bazar -->
+        <a href="{% url 'bazar-page' %}"
+           class="bg-white rounded-xl p-5 sm:p-6 shadow-sm
+                  border border-blue-500 hover:shadow-lg transition duration-300">
+
+            <div class="text-2xl text-yellow-600 mb-3"><i class='bx bx-cart'></i></div>
+
+            <h3 class="font-bold text-sm text-slate-800">
+                বাজার ব্যবস্থাপনা
+            </h3>
+
+            <p class="text-[10px] md:text-sm text-slate-500 mt-2 leading-relaxed">
+                প্রতিদিনের বাজারের খরচ যোগ ও পরিচালনা করুন।
+            </p>
+
+        </a>
+
+
+        <!-- Deposits -->
+        <a href="{% url 'deposits-page' %}"
+           class="bg-white rounded-xl p-5 sm:p-6 shadow-sm
+                  border border-blue-500 hover:shadow-lg transition duration-300">
+
+            <div class="text-2xl text-green-600 mb-3"><i class='bx bx-money'></i></div>
+
+            <h3 class="font-bold text-sm text-slate-800">
+                টাকা জমা ব্যবস্থাপনা
+            </h3>
+
+            <p class="text-[10px] md:text-sm text-slate-500 mt-2 leading-relaxed">
+                সদস্যদের টাকা জমা এবং পেমেন্টের হিসাব রাখুন।
+            </p>
+
+        </a>
+
+
+        <!-- Monthly Bills -->
+        <a href="{% url 'monthly-bills-page' %}"
+           class="bg-white rounded-xl p-5 sm:p-6 shadow-sm
+                  border border-blue-500 hover:shadow-lg transition duration-300">
+
+            <div class="text-2xl text-pink-500 mb-3"><i class='bx bx-receipt'></i></div>
+
+            <h3 class="font-bold text-sm text-slate-800">
+                মাসিক বিল ব্যবস্থাপনা
+            </h3>
+
+            <p class="text-[10px] md:text-sm text-slate-500 mt-2 leading-relaxed">
+                বাসা ভাড়া, গ্যাস, বিদ্যুৎ, ওয়াইফাইসহ অন্যান্য নির্ধারিত বিল পরিচালনা করুন।
+            </p>
+
+        </a>
+
+
+        <!-- Monthly Report -->
+        <a href="{% url 'monthly-report-page' %}"
+           class="bg-white rounded-xl p-5 sm:p-6 shadow-sm
+                  border border-blue-500 hover:shadow-lg transition duration-300">
+
+            <div class="text-2xl text-blue-500 mb-3"><i class='bx bx-bar-chart-alt-2'></i></div>
+
+            <h3 class="font-bold text-sm text-slate-800">
+                মাসিক রিপোর্ট
+            </h3>
+
+            <p class="text-[10px] md:text-sm text-slate-500 mt-2 leading-relaxed">
+                মিল রেট, মিল খরচ, জমা এবং সদস্যদের ব্যালেন্স দেখুন।
+            </p>
+
+        </a>
+
+    </div>
+
+
+    {% else %}
+
+
+    <!-- No Mess -->
+    <div class="bg-white rounded-2xl shadow-sm p-6 sm:p-10 text-center">
+
+        <div class="text-5xl sm:text-6xl mb-4">
+            🏠
+        </div>
+
+        <h2 class="text-xl sm:text-2xl font-bold text-slate-800 mb-3">
+            আপনার মেস তৈরি করুন
+        </h2>
+
+        <p class="text-slate-500 text-sm sm:text-base mb-6 leading-relaxed">
+            আপনি এখনো কোনো মেস তৈরি করেননি।
+            মেসের সকল কার্যক্রম শুরু করতে প্রথমে একটি মেস তৈরি করুন।
+        </p>
+
+        <a href="{% url 'create-mess' %}"
+           class="inline-block bg-blue-600 hover:bg-blue-700
+                  text-white px-6 py-3 rounded-xl font-semibold">
+            মেস তৈরি করুন
+        </a>
+
+    </div>
+
+    {% endif %}
+
+</div>
+
+
+<!-- Copy Invite Code -->
+<script>
+
+    function copyInviteCode() {
+
+        const code = document.getElementById('inviteCode').innerText;
+
+        navigator.clipboard.writeText(code).then(() => {
+
+            alert('ইনভাইট কোড কপি হয়েছে!');
+
+        }).catch(() => {
+
+            alert('কপি করা সম্ভব হয়নি। কোডটি নিজে কপি করুন।');
+
+        });
+
+    }
+
+</script>
+
+{% endblock %}

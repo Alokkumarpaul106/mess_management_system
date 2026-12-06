@@ -1,0 +1,239 @@
+
+<!DOCTYPE html>
+<html lang="bn">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}মেসখাতা | স্মার্ট মেস ব্যবস্থাপনা{% endblock %}</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    {% block extra_css %}{% endblock %}
+</head>
+
+<body class="min-h-screen bg-slate-50 flex flex-col text-slate-800">
+
+    <!-- Navbar -->
+    <nav class="bg-white/95 backdrop-blur-md border-b border-slate-200 sticky top-0 z-50">
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+
+            <div class="min-h-[76px] flex justify-between items-center gap-2 py-3 sm:py-0">
+
+                <!-- Logo -->
+                <a href="{% url 'home' %}" class="flex items-center gap-3 group">
+
+                    <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-700
+                                flex items-center justify-center shadow-lg shadow-blue-200
+                                group-hover:scale-105 transition duration-300">
+
+                        <i class='bx bxs-book-bookmark text-white text-3xl'></i>
+
+                    </div>
+
+                    <div class="flex flex-col">
+                        <span class="text-xl md:text-2xl font-extrabold tracking-tight
+                                     bg-gradient-to-r from-blue-700 to-indigo-600
+                                     bg-clip-text text-transparent">
+                            মেসখাতা
+                        </span>
+
+                        <span class="text-[11px] text-slate-500 font-medium tracking-wide">
+                            স্মার্ট মেস ব্যবস্থাপনা
+                        </span>
+                    </div>
+
+                </a>
+
+
+                <!-- Desktop Navigation -->
+                <div class="hidden sm:flex items-center gap-2">
+
+                    <a href="{% url 'home' %}"
+                       class="flex items-center gap-2 px-4 py-2.5 rounded-xl
+                              text-slate-600 font-semibold text-sm
+                              hover:bg-blue-50 hover:text-blue-700 transition">
+
+                        <i class='bx bx-home-alt text-xl'></i>
+                        হোম
+
+                    </a>
+
+                    <a href="{% url 'login' %}"
+                       class="flex items-center gap-2 px-4 py-2.5 rounded-xl
+                              text-slate-600 font-semibold text-sm
+                              hover:bg-blue-50 hover:text-blue-700 transition">
+
+                        <i class='bx bx-user-circle text-xl'></i>
+                        ম্যানেজার
+
+                    </a>
+
+                    <form method="POST" action="{% url 'logout' %}">
+                        {% csrf_token %}
+
+                        <button type="submit"
+                                class="flex items-center gap-2 px-4 py-2.5 rounded-xl
+                                       text-red-600 font-semibold text-sm
+                                       hover:bg-red-50 transition">
+
+                            <i class='bx bx-log-out text-xl'></i>
+                            লগআউট
+
+                        </button>
+                    </form>
+
+                </div>
+
+
+                <!-- Mobile Menu Button -->
+                <div class="relative sm:hidden">
+
+                    <button type="button"
+                            id="menuButton"
+                            onclick="toggleMenu()"
+                            class="w-10 h-10 flex items-center justify-center
+                                   rounded-xl bg-blue-600 text-white
+                                   hover:bg-blue-700 transition shadow-sm">
+
+                        <i class='bx bx-menu text-2xl' id="menuIcon"></i>
+
+                    </button>
+
+
+                    <!-- Mobile Dropdown -->
+                    <div id="menuDropdown"
+                         class="hidden absolute right-0 top-full mt-2 w-48
+                                bg-white rounded-xl shadow-lg border border-slate-100
+                                overflow-hidden z-50">
+
+                        <a href="{% url 'home' %}"
+                           class="flex items-center gap-3 px-4 py-3 text-sm
+                                  text-slate-700 hover:bg-blue-50 hover:text-blue-700">
+
+                            <i class='bx bx-home-alt text-lg'></i>
+                            হোম
+
+                        </a>
+
+                        <a href="{% url 'login' %}"
+                           class="flex items-center gap-3 px-4 py-3 text-sm
+                                  text-slate-700 hover:bg-blue-50 hover:text-blue-700">
+
+                            <i class='bx bx-user-circle text-lg'></i>
+                            ম্যানেজার
+
+                        </a>
+
+                        <div class="border-t border-slate-100"></div>
+
+                        <form method="POST" action="{% url 'logout' %}">
+                            {% csrf_token %}
+
+                            <button type="submit"
+                                    class="w-full flex items-center gap-3 px-4 py-3
+                                           text-sm text-red-600 hover:bg-red-50">
+
+                                <i class='bx bx-log-out text-lg'></i>
+                                লগআউট
+
+                            </button>
+                        </form>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </nav>
+
+
+    <!-- Main Content -->
+    <main>
+
+        {% block content %}
+        {% endblock %}
+
+    </main>
+
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 mt-auto">
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-5">
+
+            <div class="flex flex-col sm:flex-row items-center justify-between gap-3">
+
+                <div class="flex items-center gap-2 text-slate-600">
+
+                    <i class='bx bxs-book-bookmark text-blue-600 text-xl'></i>
+
+                    <span class="font-bold text-slate-700">
+                        মেসখাতা
+                    </span>
+
+                    <span class="text-slate-400 text-xs">
+                        | স্মার্ট মেস ব্যবস্থাপনা
+                    </span>
+
+                </div>
+
+                <p class="text-xs sm:text-sm text-slate-500 text-center">© ২০২৬ মেসখাতা। সর্বস্বত্ব সংরক্ষিত। 
+                    <i class="fa-brands fa-python text-blue-500"></i><a href="https://alok-portfolio-7xow.onrender.com/" class="text-brand text-blue-500 hover:underline">alok.dev</a>
+                </p>
+
+            </div>
+
+        </div>
+
+    </footer>
+
+
+    <!-- Mobile Menu JavaScript -->
+    <script>
+
+        function toggleMenu() {
+
+            const dropdown = document.getElementById('menuDropdown');
+            const icon = document.getElementById('menuIcon');
+
+            dropdown.classList.toggle('hidden');
+
+            icon.classList.toggle('bx-menu');
+            icon.classList.toggle('bx-x');
+
+        }
+
+
+        document.addEventListener('click', function(event) {
+
+            const button = document.getElementById('menuButton');
+            const dropdown = document.getElementById('menuDropdown');
+
+            if (!button.contains(event.target) && !dropdown.contains(event.target)) {
+
+                dropdown.classList.add('hidden');
+
+                const icon = document.getElementById('menuIcon');
+
+                icon.classList.remove('bx-x');
+                icon.classList.add('bx-menu');
+
+            }
+
+        });
+
+    </script>
+
+
+    {% block extra_js %}{% endblock %}
+
+</body>
+</html>

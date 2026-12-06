@@ -1,0 +1,615 @@
+
+{% extends "base.html" %}
+
+{% block title %}মেস ড্যাশবোর্ড{% endblock %}
+
+{% block content %}
+
+<div class="max-w-7xl mx-auto px-3 sm:px-4 py-5 sm:py-8">
+
+    <!-- Header -->
+    <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 mb-6">
+
+        <div>
+            <h1 class="text-xl sm:text-2xl font-bold text-gray-800">
+                {{ mess.name }}
+            </h1>
+
+            <p class="text-gray-500 mt-1 text-sm sm:text-base">
+                মেম্বার ড্যাশবোর্ড - শুধুমাত্র দেখার জন্য
+            </p>
+        </div>
+
+    </div>
+
+
+    <!-- Month Filter -->
+    <div class="bg-white shadow rounded-xl p-4 sm:p-5 mb-6">
+
+        <h2 class="font-semibold text-sm md:text-base mb-4">
+            মাসিক রিপোর্ট নির্বাচন করুন
+        </h2>
+
+        <form method="GET" class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
+
+            <div>
+                <label class="block mb-1 text-sm font-medium">বছর</label>
+
+                <input type="number"
+                       name="year"
+                       value="{{ year }}"
+                       class="border rounded-lg p-2 w-full">
+            </div>
+
+            <div>
+                <label class="block mb-1 text-sm font-medium">মাস</label>
+
+                <select name="month" class="border rounded-lg p-2 w-full">
+
+                    {% for number, name in months %}
+                    <option value="{{ number }}"
+                        {% if month == number %}selected{% endif %}>
+                        {{ name }}
+                    </option>
+                    {% endfor %}
+
+                </select>
+            </div>
+
+            <button type="submit"
+                    class="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2 rounded-lg w-full">
+                রিপোর্ট দেখুন
+            </button>
+
+        </form>
+
+    </div>
+
+
+    <!-- Monthly Summary -->
+    <h2 class="text-sm md:text-base font-bold mb-4">মাসিক সারসংক্ষেপ</h2>
+
+    <div class="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+
+        <div class="bg-white shadow rounded-xl p-5">
+            <p class="text-gray-500 text-sm">মোট বাজার</p>
+            <h3 class="text-2xl font-bold text-blue-600 mt-1">
+                ৳{{ total_bazar|floatformat:2 }}
+            </h3>
+        </div>
+
+        <div class="bg-white shadow rounded-xl p-5">
+            <p class="text-gray-500 text-sm">মোট মিল</p>
+            <h3 class="text-2xl font-bold mt-1">
+                {{ total_meals }}
+            </h3>
+        </div>
+
+        <div class="bg-white shadow rounded-xl p-5">
+            <p class="text-gray-500 text-sm">মিল রেট</p>
+            <h3 class="text-2xl font-bold text-green-600 mt-1">
+                ৳{{ meal_rate|floatformat:2 }}
+            </h3>
+        </div>
+
+        <div class="bg-white shadow rounded-xl p-5">
+            <p class="text-gray-500 text-sm">মোট জমা</p>
+            <h3 class="text-2xl font-bold text-purple-600 mt-1">
+                ৳{{ total_deposit|floatformat:2 }}
+            </h3>
+        </div>
+
+    </div>
+
+
+    <!-- Member List -->
+    <div class="bg-white shadow rounded-xl p-4 sm:p-6 mb-8">
+
+        <h2 class="text-sm md:text-base font-bold mb-4">
+            মেসের সদস্য ({{ members.count }} জন)
+        </h2>
+
+        <div class="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 gap-3">
+
+            {% for member in members %}
+
+            <div class="bg-gray-50 p-4 rounded-lg">
+
+                <p class="font-semibold">
+                    {{ member.name }}
+                </p>
+
+                <p class="text-sm text-gray-500 mt-1">
+                    আইডি: {{ member.member_id }}
+                </p>
+
+            </div>
+
+            {% empty %}
+
+            <p class="text-gray-500">কোনো সদস্য পাওয়া যায়নি।</p>
+
+            {% endfor %}
+
+        </div>
+
+    </div>
+
+
+    <!-- Meal Summary -->
+    <div class="bg-white shadow rounded-xl p-4 sm:p-6 mb-8">
+
+        <h2 class="text-sm md:text-base font-bold mb-4">মিলের সারসংক্ষেপ</h2>
+
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-4">
+
+            <div class="bg-gray-50 rounded-lg p-4">
+                <p class="text-gray-500 text-sm">সাধারণ মিল</p>
+                <h3 class="text-xl font-bold mt-1">
+                    {{ total_meal }}
+                </h3>
+            </div>
+
+            <div class="bg-gray-50 rounded-lg p-4">
+                <p class="text-gray-500 text-sm">অতিথি মিল</p>
+                <h3 class="text-xl font-bold mt-1">
+                    {{ total_guest_meal }}
+                </h3>
+            </div>
+
+            <div class="bg-gray-50 rounded-lg p-4">
+                <p class="text-gray-500 text-sm">সর্বমোট মিল</p>
+                <h3 class="text-xl font-bold mt-1">
+                    {{ total_meals }}
+                </h3>
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- Member Report -->
+    <div class="bg-white shadow rounded-xl p-4 sm:p-6 mb-8">
+
+        <h2 class="text-sm md:text-base font-bold mb-4">সদস্যভিত্তিক হিসাব</h2>
+
+        <div class="overflow-x-auto">
+
+            <table class="w-full text-left min-w-[750px]">
+
+                <thead class="text-sm md:text-base bg-gray-100">
+
+                    <tr>
+                        <th class="p-3">সদস্য</th>
+                        <th class="p-3">মিল</th>
+                        <th class="p-3">অতিথি মিল</th>
+                        <th class="p-3">মিল খরচ</th>
+                        <th class="p-3">জমা</th>
+                        <th class="p-3">ব্যালেন্স</th>
+                        <th class="p-3">অবস্থা</th>
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% for member in member_report %}
+
+                    <tr class="border-b hover:bg-gray-50">
+
+                        <td class="p-3 font-medium">
+                            {{ member.name }}
+                        </td>
+
+                        <td class="p-3">{{ member.meal }}</td>
+
+                        <td class="p-3">{{ member.guest_meal }}</td>
+
+                        <td class="p-3">
+                            ৳{{ member.meal_cost|floatformat:2 }}
+                        </td>
+
+                        <td class="p-3">
+                            ৳{{ member.deposit|floatformat:2 }}
+                        </td>
+
+                        <td class="p-3 font-bold">
+                            ৳{{ member.balance|floatformat:2 }}
+                        </td>
+
+                        <td class="p-3">
+
+                            {% if member.status == 'will_get' %}
+
+                                <span class="text-green-600 font-semibold">
+                                    টাকা পাবে
+                                </span>
+
+                            {% elif member.status == 'will_pay' %}
+
+                                <span class="text-red-600 font-semibold">
+                                    টাকা দেবে
+                                </span>
+
+                            {% else %}
+
+                                <span class="text-gray-600 font-semibold">
+                                    সমান
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+                        <td colspan="7" class="p-4 text-center text-gray-500">
+                            কোনো হিসাব পাওয়া যায়নি।
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+
+    <!-- Bazar History -->
+    <div class="bg-white shadow rounded-xl p-4 sm:p-6 mb-8">
+
+        <h2 class="text-sm md:text-base font-bold mb-4">বাজারের হিসাব</h2>
+
+        <div class="overflow-x-auto">
+
+            <table class="w-full text-left min-w-[550px] text-sm md:text-base">
+
+                <thead class="bg-gray-100">
+
+                    <tr>
+                        <th class="p-3">তারিখ</th>
+                        <th class="p-3">বাজারের পণ্য</th>
+                        <th class="p-3">কে কিনেছে</th>
+                        <th class="p-3">টাকার পরিমাণ</th>
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% for bazar in bazars %}
+
+                    <tr class="border-b hover:bg-gray-50">
+
+                        <td class="p-3">
+                            {{ bazar.date|date:'d M Y' }}
+                        </td>
+
+                        <td class="p-3">{{ bazar.item }}</td>
+
+                        <td class="p-3">
+                            {{ bazar.bought_by.name|default:"উল্লেখ নেই" }}
+                        </td>
+
+                        <td class="p-3 font-semibold">
+                            ৳{{ bazar.amount }}
+                        </td>
+
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+                        <td colspan="4" class="p-4 text-center text-gray-500">
+                            কোনো বাজারের তথ্য পাওয়া যায়নি।
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <div class="text-center px-4 py-3 mt-4 rounded-xl text-xl sm:text-2xl font-extrabold text-orange-700">
+            মোট বাজার: ৳{{ total_bazar|floatformat:2 }}
+        </div>
+
+    </div>
+
+
+    <!-- Deposit History -->
+    <div class="bg-white shadow rounded-xl p-4 sm:p-6 mb-8">
+
+        <h2 class="text-sm md:text-base font-bold mb-4">জমার হিসাব</h2>
+
+        <div class="overflow-x-auto">
+
+            <table class="text-sm md:text-base w-full text-center border-collapse min-w-max">
+
+                <thead>
+                    <tr class="bg-blue-800 text-white">
+
+                        <th class="border p-3">তারিখ</th>
+
+                        {% for member in members %}
+                        <th class="border p-3">
+                            {{ member.name }}
+                        </th>
+                        {% endfor %}
+
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% regroup deposits by date as daily_deposits %}
+
+                    {% for day in daily_deposits %}
+
+                    <tr class="border-b">
+
+                        <td class="border p-3 font-semibold whitespace-nowrap">
+                            {{ day.grouper|date:'d M Y' }}
+                        </td>
+
+                        {% for member in members %}
+
+                        <td class="border p-3">
+
+                            {% for deposit in day.list %}
+
+                                {% if deposit.member_id == member.id %}
+
+                                <span class="bg-green-100 text-green-700 px-3 py-1 rounded inline-block whitespace-nowrap">
+                                    ৳{{ deposit.amount|floatformat:2 }}
+                                </span>
+
+                                {% endif %}
+
+                            {% endfor %}
+
+                        </td>
+
+                        {% endfor %}
+
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+                        <td colspan="{{ members|length|add:1 }}"
+                            class="p-5 text-center text-gray-500">
+                            কোনো জমার তথ্য পাওয়া যায়নি।
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <div class="text-center px-4 py-3 mt-4 rounded-xl text-xl sm:text-2xl font-extrabold text-orange-700">
+            সর্বমোট জমা: ৳{{ total_deposit|floatformat:2 }}
+        </div>
+
+    </div>
+
+
+    <!-- Daily Meal Records -->
+    <div class="bg-white shadow rounded-xl p-4 sm:p-6 mb-8">
+
+        <h2 class="text-sm md:text-base font-bold mb-4">দৈনিক মিলের হিসাব</h2>
+
+        <div class="overflow-x-auto">
+
+            <table class="text-sm md:text-base w-full text-center border-collapse min-w-max">
+
+                <thead>
+
+                    <tr class="bg-blue-800 text-white">
+
+                        <th class="border p-3">তারিখ</th>
+
+                        {% for member in members %}
+                        <th class="border p-3">
+                            {{ member.name }}
+
+                            <div class="text-xs font-normal mt-1">
+                                মিল / অতিথি মিল
+                            </div>
+                        </th>
+                        {% endfor %}
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% regroup meals by date as daily_meals %}
+
+                    {% for day in daily_meals %}
+
+                    <tr class="border-b">
+
+                        <td class="border p-3 font-semibold whitespace-nowrap">
+                            {{ day.grouper|date:'d M Y' }}
+                        </td>
+
+                        {% for member in members %}
+
+                        <td class="border p-2">
+
+                            {% for meal_record in day.list %}
+
+                                {% if meal_record.member_id == member.id %}
+
+                                <div class="flex justify-center gap-2 meal-record"
+                                     data-member-id="{{ member.id }}"
+                                     data-meal="{{ meal_record.meal }}"
+                                     data-guest="{{ meal_record.guest_meal }}">
+
+                                    <span class="bg-green-100 text-green-700 px-3 py-1 rounded">
+                                        {{ meal_record.meal }}
+                                    </span>
+
+                                    <span class="bg-blue-100 text-blue-700 px-3 py-1 rounded">
+                                        {{ meal_record.guest_meal }}
+                                    </span>
+
+                                </div>
+
+                                {% endif %}
+
+                            {% endfor %}
+
+                        </td>
+
+                        {% endfor %}
+
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+                        <td colspan="{{ members|length|add:1 }}"
+                            class="p-5 text-center text-gray-500">
+                            কোনো মিলের তথ্য পাওয়া যায়নি।
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+                <!-- Member Wise Total -->
+                <tfoot>
+
+                    <tr class="bg-gray-100 font-bold">
+
+                        <td class="border p-3">মোট মিল</td>
+
+                        {% for member in members %}
+
+                        <td class="border p-3">
+
+                            <span class="member-total"
+                                  data-member-id="{{ member.id }}">
+                                0
+                            </span>
+
+                        </td>
+
+                        {% endfor %}
+
+                    </tr>
+
+                </tfoot>
+
+            </table>
+
+        </div>
+
+        <div class="flex flex-wrap gap-4 mt-4 text-sm">
+
+            <div class="flex items-center gap-2">
+                <span class="w-3 h-3 rounded bg-green-200"></span>
+                সাধারণ মিল
+            </div>
+
+            <div class="flex items-center gap-2">
+                <span class="w-3 h-3 rounded bg-blue-200"></span>
+                অতিথি মিল
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- Fixed Bills -->
+    <div class="bg-white shadow rounded-xl p-4 sm:p-6 mb-8">
+
+        <h2 class="text-sm md:text-base font-bold mb-4">মাসিক নির্ধারিত বিল</h2>
+
+        <div class="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
+
+            {% for label, amount in fixed_bills.items %}
+
+            <div class="bg-gray-50 rounded-lg p-4">
+
+                <p class="text-gray-500 text-sm">
+                    {{ label }}
+                </p>
+
+                <h3 class="font-bold text-lg mt-1">
+                    ৳{{ amount }}
+                </h3>
+
+            </div>
+
+            {% empty %}
+
+            <p class="text-gray-500">
+                কোনো নির্ধারিত বিল নেই।
+            </p>
+
+            {% endfor %}
+
+        </div>
+
+        <div class="text-center px-4 py-3 mt-4 rounded-xl text-xl sm:text-2xl font-extrabold text-orange-700">
+            মোট বিল: ৳{{ fixed_bill_total|floatformat:2 }}
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- Member Wise Total Meal Calculation -->
+<script>
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    document.querySelectorAll(".member-total").forEach(totalElement => {
+
+        const memberId = totalElement.dataset.memberId;
+
+        let total = 0;
+
+        document.querySelectorAll(
+            `.meal-record[data-member-id="${memberId}"]`
+        ).forEach(record => {
+
+            const meal = Number(record.dataset.meal) || 0;
+
+            const guest = Number(record.dataset.guest) || 0;
+
+            total += meal + guest;
+
+        });
+
+        totalElement.textContent = total;
+
+    });
+
+});
+
+</script>
+
+{% endblock %}

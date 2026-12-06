@@ -1,0 +1,515 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Meal Management{% endblock %}
+
+{% block content %}
+
+<div class="p-4">
+    <a href="{% url 'dashboard' %}"
+           class="text-sm md:text-base text-blue-600 hover:underline">
+            ← Back to Dashboard
+        </a>
+
+    <div class="flex justify-between items-center mb-4 mt-2">
+        <h2 class="text-sm sm:text-xl font-bold">দৈনিক মিল ম্যানেজমেন্ট</h2>
+
+        <button type="button" id="addMealBtn"
+            class="bg-blue-600 text-white text-sm md:text-xl px-2 py-2 md:px-6 rounded-lg">
+            + Meal Add
+        </button>
+    </div>
+
+    {% csrf_token %}
+
+    <div id="message" class="mb-3"></div>
+
+    <div class="bg-white rounded-lg border overflow-x-auto">
+
+        <table class="w-full text-center border-collapse min-w-max">
+
+            <thead>
+                <tr class="bg-gray-800 text-white">
+
+                    <th class="border p-2">Date</th>
+
+                    {% for member in members %}
+                    <th class="border p-2 min-w-[125px]">
+                        {{ member.name }}
+                    </th>
+                    {% endfor %}
+
+                    <th class="border p-2">Action</th>
+
+                </tr>
+            </thead>
+
+            <tbody id="mealTableBody"></tbody>
+
+            <tfoot>
+                <tr class="bg-gray-100 font-bold">
+
+                    <td class="border p-2">মোট মিল</td>
+
+                    {% for member in members %}
+                    <td class="border p-2">
+                        <span class="member-total" data-id="{{ member.id }}">0</span>
+                    </td>
+                    {% endfor %}
+
+                    <td class="border p-2">-</td>
+
+                </tr>
+            </tfoot>
+
+        </table>
+
+    </div>
+
+</div>
+
+
+<script>
+
+// Members Data
+const members = [
+    {% for member in members %}
+    {
+        id: {{ member.id }},
+        name: "{{ member.name|escapejs }}"
+    },
+    {% endfor %}
+];
+
+
+// Database থেকে আগের Meal Data
+const savedMeals = [
+    {% for record in meals %}
+    {
+        id: {{ record.id }},
+        member: {{ record.member_id }},
+        date: "{{ record.date|date:'Y-m-d' }}",
+        meal: "{{ record.meal }}",
+        guest: "{{ record.guest_meal }}"
+    },
+    {% endfor %}
+];
+
+
+const API_URL = "/api/meals/";
+
+const tbody = document.getElementById("mealTableBody");
+
+const csrf = document.querySelector(
+    '[name=csrfmiddlewaretoken]'
+).value;
+
+
+// Message
+function showMessage(message, success = true) {
+
+    const element = document.getElementById("message");
+
+    element.textContent = message;
+
+    element.className = success
+        ? "mb-3 bg-green-100 text-green-700 p-2 rounded"
+        : "mb-3 bg-red-100 text-red-700 p-2 rounded";
+
+}
+
+
+// Create New Row
+function addRow(date, records = []) {
+
+    const row = document.createElement("tr");
+
+    let html = `
+        <td class="border p-2">
+            <input
+                type="date"
+                class="meal-date border rounded p-1"
+                value="${date}"
+            >
+        </td>
+    `;
+
+
+    members.forEach(member => {
+
+        const data = records.find(
+            record => record.member == member.id
+        );
+
+        const recordId = data ? data.id : "";
+
+
+        html += `
+            <td class="border p-2">
+
+                <input
+                    type="number"
+                    min="0"
+                    step="0.5"
+                    class="meal-input w-16 border rounded p-1 text-center"
+                    data-id="${member.id}"
+                    data-record-id="${recordId}"
+                    placeholder="Meal"
+                    value="${data ? data.meal : 0}"
+                >
+
+                <input
+                    type="number"
+                    min="0"
+                    step="0.5"
+                    class="guest-input w-16 border rounded p-1 text-center mt-1"
+                    data-id="${member.id}"
+                    placeholder="Guest"
+                    value="${data ? data.guest : 0}"
+                >
+
+            </td>
+        `;
+
+    });
+
+
+    html += `
+        <td class="border p-2 whitespace-nowrap">
+
+            <button
+                type="button"
+                class="save-btn bg-green-600 text-white px-3 py-1 rounded">
+                Save
+            </button>
+
+            <button
+                type="button"
+                class="delete-btn bg-red-500 text-white px-3 py-1 rounded">
+                Delete
+            </button>
+
+        </td>
+    `;
+
+
+    row.innerHTML = html;
+
+    tbody.appendChild(row);
+
+    calculateTotals();
+
+}
+
+
+// Show Previous Database Data
+const dates = [
+    ...new Set(savedMeals.map(record => record.date))
+].sort();
+
+
+dates.forEach(date => {
+
+    const records = savedMeals.filter(
+        record => record.date === date
+    );
+
+    addRow(date, records);
+
+});
+
+
+// Add New Row
+document.getElementById("addMealBtn").addEventListener("click", () => {
+
+    const today = "{{ today|date:'Y-m-d' }}";
+
+    // প্রতিবার ক্লিক করলে নতুন Row আসবে
+    addRow(today);
+
+});
+
+
+// Calculate Member-wise Total
+function calculateTotals() {
+
+    members.forEach(member => {
+
+        let total = 0;
+
+        document.querySelectorAll(
+            `.meal-input[data-id="${member.id}"]`
+        ).forEach(mealInput => {
+
+            const row = mealInput.closest("tr");
+
+            const guestInput = row.querySelector(
+                `.guest-input[data-id="${member.id}"]`
+            );
+
+            total += Number(mealInput.value || 0);
+
+            total += Number(guestInput.value || 0);
+
+        });
+
+
+        const totalElement = document.querySelector(
+            `.member-total[data-id="${member.id}"]`
+        );
+
+        if (totalElement) {
+            totalElement.textContent = total;
+        }
+
+    });
+
+}
+
+
+// Input Change হলে Total Update
+tbody.addEventListener("input", event => {
+
+    if (
+        event.target.classList.contains("meal-input") ||
+        event.target.classList.contains("guest-input")
+    ) {
+        calculateTotals();
+    }
+
+});
+
+
+// Save and Delete
+tbody.addEventListener("click", async event => {
+
+    const row = event.target.closest("tr");
+
+    if (!row) return;
+
+
+    // Delete Row
+    if (event.target.closest(".delete-btn")) {
+
+        if (!confirm("এই তারিখের সব Meal Delete করতে চান?")) {
+            return;
+        }
+
+        const button = row.querySelector(".delete-btn");
+
+        button.disabled = true;
+
+        try {
+
+            const inputs = row.querySelectorAll(
+                ".meal-input[data-record-id]"
+            );
+
+            for (const input of inputs) {
+
+                const id = input.dataset.recordId;
+
+                if (!id) continue;
+
+                const response = await fetch(API_URL + id + "/", {
+
+                    method: "DELETE",
+
+                    credentials: "same-origin",
+
+                    headers: {
+                        "X-CSRFToken": csrf
+                    }
+
+                });
+
+
+                if (!response.ok) {
+                    throw new Error(await response.text());
+                }
+
+            }
+
+
+            // Remove Row
+            row.remove();
+
+            calculateTotals();
+
+            showMessage("Meal Deleted Successfully!");
+
+        } catch (error) {
+
+            showMessage(
+                "Delete Failed: " + error.message,
+                false
+            );
+
+        } finally {
+
+            button.disabled = false;
+
+        }
+
+        return;
+
+    }
+
+
+    // Save Row
+    if (!event.target.closest(".save-btn")) {
+        return;
+    }
+
+
+    const date = row.querySelector(".meal-date").value;
+
+    const button = row.querySelector(".save-btn");
+
+
+    if (!date) {
+
+        showMessage("Date নির্বাচন করুন।", false);
+
+        return;
+
+    }
+
+
+    button.disabled = true;
+
+    button.innerText = "Saving...";
+
+
+    try {
+
+        for (const member of members) {
+
+            const mealInput = row.querySelector(
+                `.meal-input[data-id="${member.id}"]`
+            );
+
+            const guestInput = row.querySelector(
+                `.guest-input[data-id="${member.id}"]`
+            );
+
+
+            const meal = mealInput.value || 0;
+
+            const guest = guestInput.value || 0;
+
+
+            const payload = {
+
+                member: member.id,
+
+                date: date,
+
+                meal: meal,
+
+                guest_meal: guest
+
+            };
+
+
+            // Record থাকলে PATCH, না থাকলে POST
+            const recordId = mealInput.dataset.recordId;
+
+            const url = recordId
+                ? API_URL + recordId + "/"
+                : API_URL;
+
+            const method = recordId ? "PATCH" : "POST";
+
+
+            const response = await fetch(url, {
+
+                method: method,
+
+                credentials: "same-origin",
+
+                headers: {
+                    "Content-Type": "application/json",
+                    "X-CSRFToken": csrf
+                },
+
+                body: JSON.stringify(payload)
+
+            });
+
+
+            if (!response.ok) {
+                throw new Error(await response.text());
+            }
+
+
+            const data = await response.json();
+
+
+            // নতুন Record ID সংরক্ষণ
+            mealInput.dataset.recordId = data.id;
+
+
+            // Saved Data Update
+            const index = savedMeals.findIndex(
+                record => record.id == data.id
+            );
+
+
+            const updatedRecord = {
+
+                id: data.id,
+
+                member: member.id,
+
+                date: date,
+
+                meal: meal,
+
+                guest: guest
+
+            };
+
+
+            if (index >= 0) {
+
+                savedMeals[index] = updatedRecord;
+
+            } else {
+
+                savedMeals.push(updatedRecord);
+
+            }
+
+        }
+
+
+        showMessage("Meal Saved Successfully!");
+
+        calculateTotals();
+
+
+    } catch (error) {
+
+        showMessage(
+            "Save Failed: " + error.message,
+            false
+        );
+
+    } finally {
+
+        button.disabled = false;
+
+        button.innerText = "Save";
+
+    }
+
+});
+
+
+// Initial Total
+calculateTotals();
+
+</script>
+
+{% endblock %}

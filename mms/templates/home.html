@@ -1,0 +1,156 @@
+
+{% extends 'base.html' %}
+
+{% block title %}হোম | মেসখাতা{% endblock %}
+
+{% block content %}
+
+<section class="max-w-5xl mx-auto px-2 sm:px-4 py-6 sm:py-10 lg:py-12">
+
+    <!-- Header -->
+    <div class="text-center p-2">
+
+        <div class="flex items-center justify-center gap-2 sm:gap-3">
+
+    <div class="w-10 h-10 sm:w-14 sm:h-14
+                rounded-xl bg-blue-50
+                flex items-center justify-center shrink-0">
+
+        <i class='bx bxs-home-heart text-2xl sm:text-4xl text-blue-600'></i>
+
+    </div>
+
+    <h1 class="text-sm sm:text-xl md:text-2xl
+               font-extrabold text-slate-800 leading-snug">
+
+        মেস ম্যানেজমেন্ট সিস্টেমে স্বাগতম
+
+    </h1>
+
+</div>
+
+        <p class="text-slate-500 text-[10px] sm:text-base 
+                  max-w-2xl mx-auto leading-relaxed px-2">
+
+            মিল, বাজার, জমা এবং মাসিক খরচের হিসাব
+            সহজেই পরিচালনা করুন এক জায়গা থেকে।
+
+        </p>
+
+    </div>
+
+
+    <!-- Manager & Member Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-2
+                gap-5 sm:gap-7 max-w-4xl mx-auto">
+
+
+        <!-- Manager Card -->
+        <div class="bg-white rounded-2xl sm:rounded-3xl
+                    border border-slate-100 shadow-lg
+                    p-5 sm:p-8 text-center
+                    hover:shadow-xl 
+                    transition-all duration-300">
+
+            <div class="inline-flex items-center justify-center
+                        w-16 h-16 sm:w-20 sm:h-20
+                        rounded-2xl bg-blue-50 mb-5">
+
+                <i class='bx bxs-user-badge text-4xl sm:text-5xl text-blue-600'></i>
+
+            </div>
+
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-800 mb-3">
+                ম্যানেজার
+            </h2>
+
+            <p class="text-slate-500 text-[11px] sm:text-base
+                      mb-6 leading-relaxed">
+
+                আপনার মেস, সদস্য, মিল, বাজার, জমা এবং
+                মাসিক রিপোর্ট পরিচালনা করুন।
+
+            </p>
+
+            <a href="{% url 'login' %}"
+               class="flex items-center justify-center gap-2
+                      w-full bg-blue-600 hover:bg-blue-700
+                      active:bg-blue-800 text-white
+                      font-semibold text-sm sm:text-base
+                      py-3 sm:py-3.5 rounded-xl
+                      shadow-md shadow-blue-100
+                      transition duration-200">
+
+                <i class='bx bx-log-in-circle text-xl'></i>
+
+                ম্যানেজার লগইন
+
+            </a>
+
+            <p class="text-xs text-slate-400 mt-4 flex items-center justify-center gap-1">
+
+                <i class='bx bx-lock-alt'></i>
+                প্রবেশের জন্য লগইন প্রয়োজন
+
+            </p>
+
+        </div>
+
+
+        <!-- Member Card -->
+        <div class="bg-white rounded-2xl sm:rounded-3xl
+                    border border-slate-100 shadow-lg
+                    p-5 sm:p-8 text-center
+                    hover:shadow-xl
+                    transition-all duration-300">
+
+            <div class="inline-flex items-center justify-center
+                        w-16 h-16 sm:w-20 sm:h-20
+                        rounded-2xl bg-green-50 mb-5">
+
+                <i class='bx bxs-group text-4xl sm:text-5xl text-green-600'></i>
+
+            </div>
+
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-800 mb-3">
+                সদস্য
+            </h2>
+
+            <p class="text-slate-500 text-[11px] sm:text-base
+                      mb-6 leading-relaxed">
+
+                আপনার মেসের তথ্য, মিল, জমা, বাজার খরচ
+                এবং মাসিক হিসাব দেখতে পারবেন।
+
+            </p>
+
+            <a href="{% url 'viewer-access-page' %}"
+               class="flex items-center justify-center gap-2
+                      w-full bg-green-600 hover:bg-green-700
+                      active:bg-green-800 text-white
+                      font-semibold text-sm sm:text-base
+                      py-3 sm:py-3.5 rounded-xl
+                      shadow-md shadow-green-100
+                      transition duration-200">
+
+                <i class='bx bx-user-check text-xl'></i>
+
+                সদস্য হিসেবে প্রবেশ
+
+            </a>
+
+            <p class="text-xs text-slate-400 mt-4 flex items-center justify-center gap-1">
+
+                <i class='bx bx-key'></i>
+                মেসের নাম ও ইনভাইট কোড প্রয়োজন
+
+            </p>
+
+        </div>
+
+
+    </div>
+
+</section>
+
+{% endblock %}

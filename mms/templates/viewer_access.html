@@ -1,0 +1,104 @@
+
+{% extends "base.html" %}
+
+{% block title %}সদস্য প্রবেশ{% endblock %}
+
+{% block content %}
+
+<div class="min-h-[75vh] flex items-center justify-center px-3 sm:px-4 py-8">
+
+    <div class="bg-white shadow-xl rounded-2xl p-5 sm:p-8 w-full max-w-md">
+
+        <!-- Header -->
+        <div class="text-center mb-6">
+
+            <div class="text-5xl mb-3">🏠</div>
+
+            <h1 class="text-xl sm:text-2xl font-bold text-gray-800">
+                সদস্য প্রবেশ
+            </h1>
+
+            <p class="text-gray-500 text-sm sm:text-base mt-2">
+                আপনার মেসের নাম এবং ইনভাইট কোড লিখুন
+            </p>
+
+        </div>
+
+
+        <!-- Form -->
+        <form method="POST" action="{% url 'viewer-access-page' %}">
+
+            {% csrf_token %}
+
+            <!-- Mess Name -->
+            <div class="mb-4">
+
+                <label class="block font-medium text-gray-700 mb-2">
+                    মেসের নাম
+                </label>
+
+                <input
+                    type="text"
+                    name="mess_name"
+                    required
+                    placeholder="মেসের নাম লিখুন"
+                    class="w-full border border-gray-300 rounded-lg p-3 text-sm sm:text-base focus:outline-none focus:ring-2 focus:ring-blue-500"
+                >
+
+            </div>
+
+
+            <!-- Invite Code -->
+            <div class="mb-5">
+
+                <label class="block font-medium text-gray-700 mb-2">
+                    ইনভাইট কোড
+                </label>
+
+                <input
+                    type="text"
+                    name="invite_code"
+                    required
+                    placeholder="ইনভাইট কোড লিখুন"
+                    class="w-full border border-gray-300 rounded-lg p-3 uppercase text-sm sm:text-base focus:outline-none focus:ring-2 focus:ring-blue-500"
+                >
+
+            </div>
+
+
+            <!-- Error Message -->
+            {% if error %}
+            <div class="bg-red-100 text-red-700 text-sm p-3 rounded-lg mb-4">
+                {{ error }}
+            </div>
+            {% endif %}
+
+
+            <!-- Submit Button -->
+            <button
+                type="submit"
+                class="w-full bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white font-semibold p-3 rounded-lg transition duration-200"
+            >
+                মেসে প্রবেশ করুন
+            </button>
+
+        </form>
+
+
+        <!-- Back Home -->
+        <div class="text-center mt-5">
+
+            <a
+                href="{% url 'home' %}"
+                class="text-blue-600 hover:text-blue-800 hover:underline text-sm sm:text-base"
+            >
+                ← হোম পেজে ফিরে যান
+            </a>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}
