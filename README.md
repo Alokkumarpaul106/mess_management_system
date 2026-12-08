@@ -1,3 +1,4 @@
+Share this live link : https://messmanagementsystem-config.vercel.app/
 # মেসখাতা (Mess Management System)
 
 A simple web-based Mess Management System built with Django and Django REST Framework.
