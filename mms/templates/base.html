@@ -13,6 +13,36 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
     {% block extra_css %}{% endblock %}
+
+    <!-- GTranslate Style -->
+    <style>
+        .gtranslate_wrapper {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            white-space: nowrap;
+        }
+
+        .gtranslate_wrapper a {
+            color: #64748b;
+            font-size: 13px;
+            font-weight: 700;
+            text-decoration: none;
+            transition: 0.2s;
+            cursor: pointer;
+        }
+
+        .gtranslate_wrapper a:hover,
+        .gtranslate_wrapper a.gt-current-lang {
+            color: #2563eb;
+        }
+
+        .gtranslate_wrapper .language-divider {
+            color: #cbd5e1;
+            font-size: 12px;
+        }
+    </style>
+
 </head>
 
 <body class="min-h-screen bg-slate-50 flex flex-col text-slate-800">
@@ -86,6 +116,18 @@
 
                         </button>
                     </form>
+
+                </div>
+
+
+                <!-- Language Switcher -->
+                <div class="gtranslate_wrapper">
+
+                    <a href="#" data-gt-lang="bn">BN</a>
+
+                    <span class="language-divider">|</span>
+
+                    <a href="#" data-gt-lang="en">EN</a>
 
                 </div>
 
@@ -185,8 +227,15 @@
 
                 </div>
 
-                <p class="text-xs sm:text-sm text-slate-500 text-center">© ২০২৬ মেসখাতা। সর্বস্বত্ব সংরক্ষিত। 
-                    <i class="fa-brands fa-python text-blue-500"></i><a href="https://alok-portfolio-7xow.onrender.com/" class="text-brand text-blue-500 hover:underline">alok.dev</a>
+                <p class="text-xs sm:text-sm text-slate-500 text-center">
+                    © ২০২৬ মেসখাতা। সর্বস্বত্ব সংরক্ষিত।
+
+                    <i class="fa-brands fa-python text-blue-500"></i>
+
+                    <a href="https://alok-portfolio-7xow.onrender.com/"
+                       class="text-blue-500 hover:underline">
+                        alok.dev
+                    </a>
                 </p>
 
             </div>
@@ -217,7 +266,12 @@
             const button = document.getElementById('menuButton');
             const dropdown = document.getElementById('menuDropdown');
 
-            if (!button.contains(event.target) && !dropdown.contains(event.target)) {
+            if (
+                button &&
+                dropdown &&
+                !button.contains(event.target) &&
+                !dropdown.contains(event.target)
+            ) {
 
                 dropdown.classList.add('hidden');
 
@@ -231,6 +285,18 @@
         });
 
     </script>
+
+
+    <!-- GTranslate Configuration -->
+    <script>
+        window.gtranslateSettings = {
+            "default_language": "bn",
+            "languages": ["bn", "en"],
+            "wrapper_selector": ".gtranslate_wrapper"
+        };
+    </script>
+
+    <script src="https://cdn.gtranslate.net/widgets/latest/base.js" defer></script>
 
 
     {% block extra_js %}{% endblock %}
